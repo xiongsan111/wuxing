@@ -99,7 +99,9 @@
 
   /* toast */
   .lockwrap{position:relative;margin-top:8px;}
-  .lockwrap.locked .blur{filter:blur(7px);opacity:.55;pointer-events:none;user-select:none;}
+  .lockwrap.locked .blur{filter:blur(7px);opacity:.55;pointer-events:none;user-select:none;max-height:320px;overflow:hidden;}
+  .advlist{padding-left:22px;margin:6px 0 0;}
+  .advlist li{margin:8px 0;font-size:14.5px;line-height:1.75;}
   .lockcard{
     position:absolute;left:0;right:0;top:0;bottom:0;display:none;
     align-items:center;justify-content:center;flex-direction:column;text-align:center;
@@ -134,7 +136,7 @@
     <ul class="points">
       <li>凭第一反应选你「真的会做」的那个动作，不用想「应该」选哪个</li>
       <li>免费版：主元素、辅元素、五行占比和你的底色</li>
-      <li>完整版（9.9 元）：内耗点、3 条马上能做的建议、五行关系速查</li>
+      <li>完整版（9.9 元）：内耗点（含 2 个隐藏陷阱）、3 条马上能做的建议、五行关系速查、方向与今日行动</li>
       <li>传统文化主题的自我探索游戏，结果仅供参考</li>
     </ul>
     <div class="rule"></div>
@@ -170,12 +172,17 @@
       <div class="blur">
         <div class="sec-title">最容易内耗的地方</div>
         <div class="res-p" id="rdrain"></div>
-        <div class="sec-title">给你的建议</div>
+        <div class="sec-title">给你的 3 条建议</div>
         <div class="res-p" id="radv"></div>
+        <div class="sec-title">五行关系速查</div>
+        <div class="res-p" id="rrel"></div>
+        <div class="sec-title">适合你的工作方向</div>
+        <div class="res-p" id="rjob"></div>
+        <div class="res-p" id="ract" style="color:var(--red);font-weight:600;"></div>
       </div>
       <div class="lockcard">
         <h4>完整版解读 · 9.9 元</h4>
-        <p>含内耗点详解、3 条能马上做的建议、五行关系速查<br>添加微信 → 发送「解锁」→ 获取完整版</p>
+        <p>含内耗点详解、3 条马上能做的建议、五行关系速查、方向与今日行动<br>添加微信 → 发送「解锁」→ 获取完整版</p>
         <div class="code-row">
           <input id="unlockCode" placeholder="输入解锁码" autocomplete="off">
           <button onclick="tryUnlock()">解锁</button>
@@ -202,7 +209,7 @@
     </div>
 
     <div class="btns">
-      <button class="btn ghost sm" onclick="copyText(window._shareText||'')">复制我的结果</button>
+      <button class="btn ghost sm" onclick="copyResult()">复制我的结果</button>
       <button class="btn sm" onclick="restart()">再测一次</button>
     </div>
     <div class="foot">本测试仅供娱乐与自我探索，不构成医疗、心理诊断、投资或婚恋建议。如你正经历持续的情绪困扰，请优先联系专业心理或精神科帮助。</div>
@@ -222,26 +229,51 @@ const ELEMENTS = {
         desc:"你像一棵一直在往上长的树：对世界好奇，愿意学新东西，也容易感受到别人的情绪。你相信事情会变好，所以你总在准备「下一步」。",
         drain:"想法太多、什么都想做好；容易拿自己和别人比较，迟迟不肯落地。",
         adv:"你不需要想得更清楚才开始。每周挑一个最小的行动先做出来，让现实给你反馈。",
+        traps:["把「准备」当成「开始」：收藏夹越来越满，却一件事都没动手。","用「再想想」回避被否定：以为自己在深思熟虑，其实是怕做不好。"],
+        advice:["你不需要想得更清楚才开始。每周挑一个最小的行动先做出来，让现实给你反馈。","今天只做一件 15 分钟能做完的小事：把想学的看完一节，写 3 行笔记。","给想法设个截止线：同一件事纠结超过 3 天，就先交一个 60 分的版本。"],
+        rel:["你（木）生 火：你出想法，火型人帮你点起来——和他搭伴，你最不缺行动力。","水生 木：水型人包容、能接住你，和他们待着你会放松，也更敢开始。","金克 木：金型人讲规则、爱挑错，容易让你觉得被管；先把标准说清楚，你反而会松一口气。","木克 土：你嫌土型人慢，其实他负责落地、你负责方向，别催他。"],
+        job:"适合需要持续学习和创造的方向：内容策划、教育、设计、研究、产品、自媒体。别一上来就做重复、学不到新东西的活。",
+        act:"今晚写下这周一定要做的一件小事，做完在日历上打勾。",
         sec:"多了一份向上的劲头，也容易把别人的事装进心里。"},
   huo: {name:"火", color:"#b5462f", title:"火型人格 · 点亮者", kw:"热情 · 表达 · 连接",
         desc:"你身上有一股把场子点起来的能量：情绪来得快，表达欲强，喜欢和人产生真实的连接。被看见、被回应的时候，你状态最好。",
         drain:"太在意别人的反馈，情绪起伏大；有时热情来得快，收得也快。",
         adv:"把你的热情放进一个固定的节奏里：先定 3 周的小目标，再允许自己中途调整。",
+        traps:["一冲动就答应一堆事：热度退了，人也被自己架住了。","用「没人看我」来决定值不值得：有回应才做，没回应就丢下。"],
+        advice:["把你的热情放进一个固定的节奏里：先定 3 周的小目标，再允许自己中途调整。","别等有感觉才做：先做 5 分钟，再决定要不要继续。","找一个能看见你进度的人：每天把完成的事发给他，别一个人硬扛。"],
+        rel:["你（火）生 土：土型人稳，能把你点起来的火慢慢烧成东西——他管坚持，你管开始。","木生 火：木型人给你点子和想法，别嫌他想太久，点子能点燃你。","水克 火：水型人一冷静，你觉得被浇灭；别急着下结论，先问清楚他在想什么。","火克 金：你嫌金型人死板，说话容易伤到他——先肯定他的付出，再提不同意见。"],
+        job:"适合需要表达、感染别人、快节奏的方向：销售、短视频/主播、市场、活动策划、培训、和人打交道的服务。",
+        act:"今天把一个想法说给一个人听，别只留在草稿箱。",
         sec:"让你更有行动力和感染力，也让你在意外界反应。"},
   tu:  {name:"土", color:"#a8874c", title:"土型人格 · 承载者", kw:"稳定 · 务实 · 照顾",
         desc:"你是那个人群里让人安心的存在：不慌、能扛事、习惯把生活和关系安顿好。你相信踏实的积累，胜过一时的热闹。",
         drain:"总在替别人操心、把自己放在最后；想稳，却容易困在原地。",
         adv:"先照顾自己的边界，再谈照顾别人。稳定不是不动，是允许自己慢慢换一种活法。",
+        traps:["老好人式的不拒绝：照顾别人很上心，自己的事一直往后排。","用「再等等」拖着不决定：想稳，反而困在原地。"],
+        advice:["先照顾自己的边界，再谈照顾别人。稳定不是不动，是允许自己慢慢换一种活法。","今天练一次说「不」：拒绝一件不想做的小事，不用解释一大堆。","把「我想换」变成一小步：今天查一次资料、问一个内行人，先动 1%。"],
+        rel:["你（土）生 金：金型人帮你理清秩序和边界——你给他安心，他帮你做决定。","火生 土：火型人能把你的行动力点燃，跟着他做点新鲜事。","木克 土：木型人总想改来改去，你觉得烦；听他的主意，但按你的节奏做。","土克 水：你容易管太多，水型人觉得被限制；给他空间，他反而更愿意回来。"],
+        job:"适合需要稳定和责任感的方向：运营、行政、教育、公共服务、财务、项目管理。选能积累、能升职的，别只图安稳。",
+        act:"今天给自己留 30 分钟，做一件只为你自己的事。",
         sec:"让你更踏实，也更放不下责任。"},
   jin: {name:"金", color:"#7d8791", title:"金型人格 · 清醒者", kw:"清醒 · 秩序 · 边界",
         desc:"你看事情很清楚：要么不做，要做就做好。你喜欢规则、秩序和明确的边界，讨厌拖泥带水，也讨厌被消耗。",
         drain:"对自己和别人都太严格，容易显得冷；有时用「不需要谁」把自己隔开。",
         adv:"允许 60 分。先把事情做出来，再决定要不要打磨——完成比完美更能给你自由。",
+        traps:["用高标准折磨自己：做得不够好，就全盘否定。","把「我不需要谁」当独立：其实是怕被拒绝。"],
+        advice:["允许 60 分。先把事情做出来，再决定要不要打磨——完成比完美更能给你自由。","每天具体地夸一个人一句，而不是只挑错。","有情绪时先讲感受、再讲道理：试一句「这件事让我有点不舒服」。"],
+        rel:["你（金）生 水：水型人能把你松下来，多和他说说心里话——不用解决，只要被听见。","土生 金：土型人给你稳稳托底，让你敢坚持自己。","火克 金：火型人直来直去，容易伤到你；他没恶意，说的是情绪不是判决。","金克 木：你管得细，木型人觉得被管；给他选择，别只给标准。"],
+        job:"适合需要判断力和标准感的方向：财务、法务、审计、技术研发、数据、设计、质检、编辑。讨厌拖泥带水的环境才待得久。",
+        act:"今天在一件小事上，允许自己做到 60 分就交差。",
         sec:"让你更果断，也让你更难放松。"},
   shui:{name:"水", color:"#3c6a9a", title:"水型人格 · 流动者", kw:"直觉 · 包容 · 适应",
         desc:"你像水一样，走到哪里都能找到自己的形状：直觉好、包容、能屈能伸。你不喜欢被框住，很多时候只是顺着感觉走。",
         drain:"容易迷茫、拖延，或者被别人的情绪和安排带走。",
         adv:"给自己定一个最小的锚点：每天固定 15 分钟做同一件事，先有了节奏，再谈方向。",
+        traps:["一直「顺其自然」，把选择权交给了别人。","替别人的情绪负责：别人不开心，你先怪自己。"],
+        advice:["给自己定一个最小的锚点：每天固定 15 分钟做同一件事，先有了节奏，再谈方向。","做决定时给自己定个期限：今晚 10 点前在 A 和 B 里选一个。","练习说一句：「这件事不关我的事，我不背了。」"],
+        rel:["你（水）生 木：木型人能给你方向和成长，多跟他们一起学。","金生 水：金型人给你规矩和边界，你反而更有安全感。","土克 水：土型人关心你可能变成管太多，你会觉得被框住——直接说你需要多少空间。","水克 火：你冷静下来时，火型人觉得被冷落；说一句「我不是不理你，只是现在有点累」。"],
+        job:"适合需要创造力、共情力和适应力的方向：设计、写作、策划、咨询、教育、心理、旅行相关、需要跟人打交道的工作。",
+        act:"今天定一个「每天 15 分钟」的小习惯，时间一到就做。",
         sec:"让你更灵活，也更容易被外界带走。"}
 };
 
@@ -399,8 +431,11 @@ function result(){
   $("rkw").textContent = "主 " + P.name + " · 辅 " + S.name + "　" + P.kw;
   $("sec").textContent = "你的辅元素是「" + S.name + "」：" + S.desc + S.sec;
   $("rdesc").textContent = P.desc;
-  $("rdrain").textContent = P.drain;
-  $("radv").textContent = P.adv;
+  $("rdrain").innerHTML = P.drain + "<br><br>" + P.traps.map((t,i)=>"<b>坑 "+(i+1)+"：</b>"+t).join("<br>");
+  $("radv").innerHTML = '<ol class="advlist">' + P.advice.map(x=>"<li>"+x+"</li>").join("") + "</ol>";
+  $("rrel").innerHTML = P.rel.map(x=>"· "+x).join("<br>");
+  $("rjob").textContent = P.job;
+  $("ract").textContent = "今天就做：" + P.act;
   $("wxid").textContent = WECHAT;
 
   // 锁定状态：每次新测都锁上
@@ -417,8 +452,12 @@ function result(){
 
   window._shareText =
     "我的五行人格：" + P.title + "（主" + P.name + " · 辅" + S.name + "）\n" +
-    P.kw + "\n" + P.desc + "\n内耗点：" + P.drain + "\n建议：" + P.adv +
-    "\n—— 五行人格测试";
+    P.kw + "\n" + P.desc + "\n—— 五行人格测试";
+  window._shareFull = window._shareText +
+    "\n内耗点：" + P.drain +
+    "\n给你的 3 条建议：\n" + P.advice.map((x,i)=>(i+1)+". "+x).join("\n") +
+    "\n五行关系速查：\n" + P.rel.map(x=>"· "+x).join("\n") +
+    "\n适合的方向：" + P.job + "\n今天就做：" + P.act;
   show("result");
 }
 
@@ -435,6 +474,11 @@ function tryUnlock(){
   } else {
     toast("解锁码不对，请添加微信获取");
   }
+}
+
+function copyResult(){
+  var unlocked = !$("lock").classList.contains("locked");
+  copyText((unlocked && window._shareFull) ? window._shareFull : (window._shareText||''));
 }
 
 function toast(msg){
