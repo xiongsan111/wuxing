@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>五行人格测试 · 你是哪一种底色</title>
+<style>
+  :root{
+    --paper:#f6f1e6; --paper2:#fffdf8; --ink:#2a2925; --muted:#7b766a;
+    --line:#e4dccb; --red:#a8392c; --gold:#b78a4a;
+    --mu:#3f7d4e; --huo:#b5462f; --tu:#a8874c; --jin:#7d8791; --shui:#3c6a9a;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    color:var(--ink); min-height:100vh;
+    background:
+      radial-gradient(1200px 500px at 15% -10%, #efe6d2 0%, transparent 60%),
+      radial-gradient(900px 500px at 110% 10%, #e9e0cc 0%, transparent 55%),
+      var(--paper);
+    line-height:1.7; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:520px; margin:0 auto; padding:22px 18px 46px;}
+  .screen{display:none;} .screen.on{display:block; animation:fade .28s ease;}
+  @keyframes fade{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;}}
+
+  /* 印章与标题 */
+  .seal{
+    width:58px;height:58px;border-radius:10px;background:var(--red);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-family:"Songti SC","STSong",serif;
+    font-size:30px;font-weight:700;letter-spacing:0; box-shadow:0 6px 18px rgba(168,57,44,.25);
+    margin-bottom:18px;
+  }
+  h1{font-family:"Songti SC","STSong","SimSun",serif; font-size:30px; line-height:1.3; margin:0 0 10px; letter-spacing:1px;}
+  .sub{color:var(--muted); font-size:14px;}
+  .card{background:var(--paper2); border:1px solid var(--line); border-radius:18px; padding:22px; box-shadow:0 10px 30px rgba(60,45,20,.06);}
+  .lead{font-size:15px; margin:18px 0 6px;}
+  .rule{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent); margin:20px 0;}
+  .points{list-style:none;padding:0;margin:8px 0 0;}
+  .points li{position:relative;padding-left:20px;margin:12px 0;font-size:14.5px;}
+  .points li::before{content:"";position:absolute;left:2px;top:9px;width:7px;height:7px;border-radius:50%;background:var(--gold);}
+  .btn{
+    display:block;width:100%;border:none;border-radius:14px;padding:15px 18px;font-size:16px;font-weight:600;
+    background:var(--red);color:#fff;cursor:pointer;font-family:inherit;letter-spacing:.5px;
+    box-shadow:0 8px 20px rgba(168,57,44,.25); transition:transform .12s, opacity .2s;
+  }
+  .btn:active{transform:scale(.985);}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none;font-weight:500;}
+  .btn.sm{padding:11px 14px;font-size:14px;border-radius:12px;}
+  .foot{font-size:12px;color:var(--muted);margin-top:18px;line-height:1.6;}
+
+  /* 答题 */
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .progress{height:5px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:22px;}
+  .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:99px;transition:width .25s;}
+  .q-num{font-size:13px;color:var(--muted);letter-spacing:1px;}
+  .q-title{font-family:"Songti SC","STSong",serif; font-size:22px; line-height:1.5; margin:4px 0 20px;}
+  .opt{
+    width:100%;text-align:left;background:var(--paper2);border:1px solid var(--line);border-radius:14px;
+    padding:14px 14px 14px 12px;margin:0 0 11px;font-size:15px;color:var(--ink);display:flex;gap:11px;align-items:flex-start;
+    font-family:inherit;cursor:pointer;transition:border-color .15s, background .15s;
+  }
+  .opt:active{background:#f2ebdc;}
+  .opt b{
+    flex:0 0 24px;height:24px;border-radius:7px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+    font-size:12px;color:var(--muted);font-weight:600;margin-top:1px;background:#fff;
+  }
+  .back-link{background:none;border:none;color:var(--muted);font-size:13px;padding:6px 0;cursor:pointer;font-family:inherit;}
+
+  /* 结果 */
+  .res-head{display:flex;align-items:center;gap:16px;margin-bottom:6px;}
+  .res-glyph{
+    flex:0 0 82px;height:82px;border-radius:20px;display:flex;align-items:center;justify-content:center;
+    font-family:"Songti SC","STSong",serif;font-size:46px;font-weight:700;color:#fff;letter-spacing:0;
+  }
+  .res-name{font-family:"Songti SC","STSong",serif;font-size:24px;line-height:1.35;margin:0;}
+  .res-kw{font-size:13px;color:var(--muted);margin-top:4px;}
+  .bars{margin:16px 0 4px;}
+  .bar{display:flex;align-items:center;gap:10px;margin:9px 0;font-size:13px;}
+  .bar .nm{width:18px;font-family:"Songti SC",serif;font-weight:700;}
+  .bar .track{flex:1;height:7px;border-radius:99px;background:#eee6d4;overflow:hidden;}
+  .bar .track i{display:block;height:100%;border-radius:99px;width:0;transition:width .6s ease;}
+  .bar .pc{width:40px;text-align:right;color:var(--muted);font-size:12px;}
+  .sec-title{font-family:"Songti SC","STSong",serif;font-size:17px;margin:20px 0 6px;}
+  .res-p{font-size:14.5px;margin:0 0 6px;}
+  .quote{
+    border-left:3px solid var(--gold);padding:2px 0 2px 12px;margin:14px 0;color:#4d473c;font-size:14px;
+  }
+  .cta{margin-top:22px;background:#fbf5e8;border:1px dashed var(--gold);border-radius:16px;padding:18px;}
+  .cta h3{font-family:"Songti SC","STSong",serif;font-size:18px;margin:0 0 6px;}
+  .cta p{font-size:13.5px;color:#5d5647;margin:0 0 12px;}
+  .wx{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;}
+  .wx b{font-weight:700;letter-spacing:.5px;}
+  .wx small{display:block;font-size:12px;color:var(--muted);font-weight:400;letter-spacing:0;}
+  .wx button{margin-left:auto;background:none;border:none;color:var(--red);font-weight:600;font-size:13px;cursor:pointer;font-family:inherit;}
+  .btns{display:flex;gap:10px;margin-top:14px;}
+  .btns .btn{margin:0;}
+
+  /* toast */
+  .lockwrap{position:relative;margin-top:8px;}
+  .lockwrap.locked .blur{filter:blur(7px);opacity:.55;pointer-events:none;user-select:none;}
+  .lockcard{
+    position:absolute;left:0;right:0;top:0;bottom:0;display:none;
+    align-items:center;justify-content:center;flex-direction:column;text-align:center;
+    background:linear-gradient(180deg,rgba(255,253,248,.25),rgba(255,253,248,.92) 45%);
+    border-radius:14px;padding:16px;
+  }
+  .lockwrap.locked .lockcard{display:flex;}
+  .lockcard h4{font-family:"Songti SC","STSong",serif;font-size:17px;margin:0 0 4px;}
+  .lockcard p{font-size:12.5px;color:var(--muted);margin:0 0 12px;}
+  .lockcard .btn{padding:11px 16px;font-size:14px;width:auto;border-radius:12px;}
+  .code-row{display:flex;gap:8px;margin-top:10px;width:100%;max-width:280px;}
+  .code-row input{flex:1;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;font-family:inherit;background:#fff;color:var(--ink);}
+  .code-row button{border:none;border-radius:10px;padding:10px 14px;background:var(--ink);color:#fff;font-size:13px;font-family:inherit;cursor:pointer;}
+  .price{font-family:"Songti SC",serif;font-size:26px;color:var(--red);margin:2px 0 2px;}
+  .price small{font-size:13px;color:var(--muted);font-family:inherit;}
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:rgba(42,41,37,.92);color:#fff;
+    padding:10px 18px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;transition:all .25s;z-index:9;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 介绍页 -->
+  <section class="screen on" id="intro">
+    <div class="seal">五</div>
+    <h1>五行人格测试</h1>
+    <div class="sub">木 · 火 · 土 · 金 · 水，哪一种是你底色</div>
+    <div class="lead">12 道题，大约 2 分钟。<br>不是算命，是把你的性格底色，用五行这套老语言重新说一遍。</div>
+    <ul class="points">
+      <li>凭第一反应选，不用想"应该"选哪个</li>
+      <li>免费版：主元素、辅元素、五行占比和你的底色</li>
+      <li>完整版（9.9 元）：内耗点、3 条马上能做的建议、五行关系速查</li>
+      <li>传统文化主题的自我探索游戏，结果仅供参考</li>
+    </ul>
+    <div class="rule"></div>
+    <button class="btn" onclick="start()">开始测试</button>
+    <div class="foot">本测试仅供娱乐与自我探索，不构成医疗、心理诊断、投资或婚恋建议。</div>
+  </section>
+
+  <!-- 答题页 -->
+  <section class="screen" id="quiz">
+    <div class="topbar">
+      <div class="q-num" id="qnum">01 / 12</div>
+      <button class="back-link" onclick="back()">上一题</button>
+    </div>
+    <div class="progress"><i id="bar"></i></div>
+    <div class="q-title" id="qtitle"></div>
+    <div id="opts"></div>
+  </section>
+
+  <!-- 结果页 -->
+  <section class="screen" id="result">
+    <div class="res-head">
+      <div class="res-glyph" id="glyph">木</div>
+      <div>
+        <h1 class="res-name" id="rname">木型人格</h1>
+        <div class="res-kw" id="rkw"></div>
+      </div>
+    </div>
+    <div class="bars" id="bars"></div>
+    <div class="quote" id="sec"></div>
+    <div class="sec-title">你的底色</div>
+    <div class="res-p" id="rdesc"></div>
+    <div class="lockwrap locked" id="lock">
+      <div class="blur">
+        <div class="sec-title">最容易内耗的地方</div>
+        <div class="res-p" id="rdrain"></div>
+        <div class="sec-title">给你的建议</div>
+        <div class="res-p" id="radv"></div>
+      </div>
+      <div class="lockcard">
+        <h4>完整版解读 · 9.9 元</h4>
+        <p>含内耗点详解、3 条能马上做的建议、五行关系速查<br>添加微信 → 发送「解锁」→ 获取完整版</p>
+        <div class="code-row">
+          <input id="unlockCode" placeholder="输入解锁码" autocomplete="off">
+          <button onclick="tryUnlock()">解锁</button>
+        </div>
+        <p style="margin:8px 0 0;">不满意 7 天内说一声，<b>全额退</b>，不用问原因</p>
+      </div>
+    </div>
+
+    <div class="cta">
+      <h3>你只看到了 20% 的自己</h3>
+      <div class="price">¥9.9<small> · 首批体验价 · 前 30 名</small></div>
+      <p>免费版给你「主元素 + 底色」；完整版把剩下的 80% 一次讲透：</p>
+      <ul class="points" style="margin:0 0 10px;font-size:13.5px;">
+        <li>你的内耗点到底出在哪（含 2 个易被忽略的陷阱）</li>
+        <li>3 条现在就能做的建议，不是「多喝热水」</li>
+        <li>五行关系速查：和谁相生、和谁相克、怎么相处</li>
+        <li>适合你的工作方向 + 一句能立刻执行的行动</li>
+      </ul>
+      <p><b>不敢让你白花钱：</b>看完觉得不准、没用，7 天内微信说一声，全额退，不追问。</p>
+      <div class="wx">
+        <div><b id="wxid">微信号</b><small>添加后发「测试结果」截图</small></div>
+        <button onclick="copyText(document.getElementById('wxid').textContent)">复制</button>
+      </div>
+    </div>
+
+    <div class="btns">
+      <button class="btn ghost sm" onclick="copyText(window._shareText||'')">复制我的结果</button>
+      <button class="btn sm" onclick="restart()">再测一次</button>
+    </div>
+    <div class="foot">本测试仅供娱乐与自我探索，不构成医疗、心理诊断、投资或婚恋建议。如你正经历持续的情绪困扰，请优先联系专业心理或精神科帮助。</div>
+  </section>
+</div>
+<div class="toast" id="toast">已复制</div>
+
+<script>
+// ====== 配置：上线前把这里改成你自己的微信号 ======
+const WECHAT = "wxid_v0qazag1tv9a22";
+// 解锁码：每卖出一份就把这个码发给对方；也可以每次手动改一个
+const UNLOCK_CODE = "WUXING-VIP";
+// ==================================================
+
+const ELEMENTS = {
+  mu:  {name:"木", color:"#3f7d4e", title:"木型人格 · 生长者", kw:"好奇 · 生长 · 共情",
+        desc:"你像一棵一直在往上长的树：对世界好奇，愿意学新东西，也容易感受到别人的情绪。你相信事情会变好，所以你总在准备「下一步」。",
+        drain:"想法太多、什么都想做好；容易拿自己和别人比较，迟迟不肯落地。",
+        adv:"你不需要想得更清楚才开始。每周挑一个最小的行动先做出来，让现实给你反馈。",
+        sec:"多了一份向上的劲头，也容易把别人的事装进心里。"},
+  huo: {name:"火", color:"#b5462f", title:"火型人格 · 点亮者", kw:"热情 · 表达 · 连接",
+        desc:"你身上有一股把场子点起来的能量：情绪来得快，表达欲强，喜欢和人产生真实的连接。被看见、被回应的时候，你状态最好。",
+        drain:"太在意别人的反馈，情绪起伏大；有时热情来得快，收得也快。",
+        adv:"把你的热情放进一个固定的节奏里：先定 3 周的小目标，再允许自己中途调整。",
+        sec:"让你更有行动力和感染力，也让你在意外界反应。"},
+  tu:  {name:"土", color:"#a8874c", title:"土型人格 · 承载者", kw:"稳定 · 务实 · 照顾",
+        desc:"你是那个人群里让人安心的存在：不慌、能扛事、习惯把生活和关系安顿好。你相信踏实的积累，胜过一时的热闹。",
+        drain:"总在替别人操心、把自己放在最后；想稳，却容易困在原地。",
+        adv:"先照顾自己的边界，再谈照顾别人。稳定不是不动，是允许自己慢慢换一种活法。",
+        sec:"让你更踏实，也更放不下责任。"},
+  jin: {name:"金", color:"#7d8791", title:"金型人格 · 清醒者", kw:"清醒 · 秩序 · 边界",
+        desc:"你看事情很清楚：要么不做，要做就做好。你喜欢规则、秩序和明确的边界，讨厌拖泥带水，也讨厌被消耗。",
+        drain:"对自己和别人都太严格，容易显得冷；有时用「不需要谁」把自己隔开。",
+        adv:"允许 60 分。先把事情做出来，再决定要不要打磨——完成比完美更能给你自由。",
+        sec:"让你更果断，也让你更难放松。"},
+  shui:{name:"水", color:"#3c6a9a", title:"水型人格 · 流动者", kw:"直觉 · 包容 · 适应",
+        desc:"你像水一样，走到哪里都能找到自己的形状：直觉好、包容、能屈能伸。你不喜欢被框住，很多时候只是顺着感觉走。",
+        drain:"容易迷茫、拖延，或者被别人的情绪和安排带走。",
+        adv:"给自己定一个最小的锚点：每天固定 15 分钟做同一件事，先有了节奏，再谈方向。",
+        sec:"让你更灵活，也更容易被外界带走。"}
+};
+
+const QUESTIONS = [
+  {q:"早上醒来，你最先冒出的念头更接近——", a:[
+    {t:"今天有什么新东西可以学、可以做", e:"mu"},
+    {t:"今天要和谁见面，有什么热闹", e:"huo"},
+    {t:"今天该把哪些事安排妥当", e:"tu"},
+    {t:"先把最要紧的那件事解决掉", e:"jin"},
+    {t:"无所谓，看心情，顺其自然", e:"shui"}]},
+  {q:"朋友向你倾诉烦恼，你通常会——", a:[
+    {t:"帮他分析问题的根源和成长点", e:"mu"},
+    {t:"先陪他骂一顿，再带他出去玩", e:"huo"},
+    {t:"告诉他先稳住，一步一步来", e:"tu"},
+    {t:"直接给方案，顺便说清边界", e:"jin"},
+    {t:"安静听着，让他自己说下去", e:"shui"}]},
+  {q:"你最容易在哪种状态里忘记时间？", a:[
+    {t:"学新技能、研究一个感兴趣的话题", e:"mu"},
+    {t:"和人聊天、表达观点、被看见", e:"huo"},
+    {t:"收拾整理，把生活安顿好", e:"tu"},
+    {t:"做有标准、能一次做对的事", e:"jin"},
+    {t:"放空、听歌、写点随想", e:"shui"}]},
+  {q:"遇到冲突时，你的第一反应更接近——", a:[
+    {t:"讲道理，先搞清楚原因", e:"mu"},
+    {t:"情绪先上来，想说清楚", e:"huo"},
+    {t:"先忍一忍，别把关系弄僵", e:"tu"},
+    {t:"划清界限，该断就断", e:"jin"},
+    {t:"先躲开，过两天再说", e:"shui"}]},
+  {q:"你花钱的样子更像——", a:[
+    {t:"买书、课程、新体验", e:"mu"},
+    {t:"请客、聚会、即时快乐", e:"huo"},
+    {t:"囤日用品、存钱、顾家", e:"tu"},
+    {t:"只买必要且品质好的", e:"jin"},
+    {t:"随缘，开心就买", e:"shui"}]},
+  {q:"别人最常给你的评价是——", a:[
+    {t:"想得多、好奇心强", e:"mu"},
+    {t:"热情、有感染力", e:"huo"},
+    {t:"靠谱、让人安心", e:"tu"},
+    {t:"清醒、有原则", e:"jin"},
+    {t:"随性、好相处", e:"shui"}]},
+  {q:"你更害怕哪种情况？", a:[
+    {t:"一直原地踏步，没有成长", e:"mu"},
+    {t:"没人理，被冷落", e:"huo"},
+    {t:"生活失控，没有安全感", e:"tu"},
+    {t:"被拖累，界限被侵犯", e:"jin"},
+    {t:"被束缚，失去自由", e:"shui"}]},
+  {q:"做计划时，你通常——", a:[
+    {t:"先定方向，边做边调整", e:"mu"},
+    {t:"先找人聊，靠热情启动", e:"huo"},
+    {t:"列清单，按部就班", e:"tu"},
+    {t:"定目标和截止时间，严格执行", e:"jin"},
+    {t:"不太做计划，看情况", e:"shui"}]},
+  {q:"忙完一天，你最想要的放松是——", a:[
+    {t:"去没去过的地方逛逛，或者学点新东西", e:"mu"},
+    {t:"和朋友吃饭聊天到很晚", e:"huo"},
+    {t:"回家做饭，把房间收拾好", e:"tu"},
+    {t:"独处，做自己的事，不被打扰", e:"jin"},
+    {t:"躺着听歌发呆，什么都不想", e:"shui"}]},
+  {q:"你最容易内耗的点是——", a:[
+    {t:"想太多，什么都想做好", e:"mu"},
+    {t:"太在意别人怎么看", e:"huo"},
+    {t:"总在替别人操心，放不下", e:"tu"},
+    {t:"对自己和别人都太严格", e:"jin"},
+    {t:"迷茫，不知道自己想要什么", e:"shui"}]},
+  {q:"如果现在给你一个月的空档，你会——", a:[
+    {t:"学一门新技能，或者开个新坑", e:"mu"},
+    {t:"见很多人，做点热闹的事", e:"huo"},
+    {t:"整理生活，找份稳定的收入", e:"tu"},
+    {t:"把长期目标拆出来，一件件完成", e:"jin"},
+    {t:"先休息，随遇而安", e:"shui"}]},
+  {q:"你理想中的「好生活」是——", a:[
+    {t:"一直在成长，有新可能", e:"mu"},
+    {t:"有热爱、有同伴、有表达", e:"huo"},
+    {t:"安稳、踏实、被需要", e:"tu"},
+    {t:"清晰、自由、有掌控感", e:"jin"},
+    {t:"轻松、自在、不被打扰", e:"shui"}]}
+];
+
+const KEYS = ["mu","huo","tu","jin","shui"];
+let idx = 0, answers = [];
+const $ = id => document.getElementById(id);
+
+function show(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));
+  $(id).classList.add("on");
+  window.scrollTo(0,0);
+}
+function start(){ idx = 0; answers = []; show("quiz"); render(); }
+function restart(){ show("intro"); window.scrollTo(0,0); }
+function back(){ if(idx===0){restart();return;} idx--; answers.pop(); render(); }
+
+function render(){
+  const q = QUESTIONS[idx];
+  $("qnum").textContent = String(idx+1).padStart(2,"0") + " / " + QUESTIONS.length;
+  $("bar").style.width = ((idx)/QUESTIONS.length*100) + "%";
+  $("qtitle").textContent = q.q;
+  $("opts").innerHTML = q.a.map((o,i)=>
+    `<button class="opt" onclick="pick('${o.e}')"><b>${"ABCDE"[i]}</b><span>${o.t}</span></button>`).join("");
+}
+function pick(e){
+  answers.push(e);
+  if(idx < QUESTIONS.length-1){ idx++; render(); }
+  else { $("bar").style.width = "100%"; result(); }
+}
+
+function result(){
+  // 两段式：先显示「底色」+ 五行占比，后半段加锁，解锁后显示
+  const cnt = {mu:0,huo:0,tu:0,jin:0,shui:0};
+  answers.forEach(e=>cnt[e]+=2);
+  const sorted = KEYS.slice().sort((a,b)=>cnt[b]-cnt[a]);
+  const p = sorted[0], s = sorted[1];
+  const P = ELEMENTS[p], S = ELEMENTS[s];
+  const total = answers.length*2;
+  const pct = k => Math.round(cnt[k]/total*100);
+
+  $("glyph").textContent = P.name;
+  $("glyph").style.background = P.color;
+  $("rname").textContent = P.title;
+  $("rkw").textContent = "主 " + P.name + " · 辅 " + S.name + "　" + P.kw;
+  $("sec").textContent = "你的辅元素是「" + S.name + "」：" + S.desc + S.sec;
+  $("rdesc").textContent = P.desc;
+  $("rdrain").textContent = P.drain;
+  $("radv").textContent = P.adv;
+  $("wxid").textContent = WECHAT;
+
+  // 锁定状态：每次新测都锁上
+  $("lock").classList.add("locked");
+  try { localStorage.removeItem("wx_unlocked"); } catch(e){}
+  try { if(localStorage.getItem("wx_unlocked")==="1") $("lock").classList.remove("locked"); } catch(e){}
+
+  $("bars").innerHTML = KEYS.map(k=>{
+    const E = ELEMENTS[k], v = pct(k);
+    return `<div class="bar"><span class="nm" style="color:${E.color}">${E.name}</span>
+      <span class="track"><i style="background:${E.color};width:${v}%"></i></span>
+      <span class="pc">${v}%</span></div>`;
+  }).join("");
+
+  window._shareText =
+    "我的五行人格：" + P.title + "（主" + P.name + " · 辅" + S.name + "）\n" +
+    P.kw + "\n" + P.desc + "\n内耗点：" + P.drain + "\n建议：" + P.adv +
+    "\n—— 五行人格测试";
+  show("result");
+}
+
+function tryUnlock(){
+  const v = ($("unlockCode").value || "").trim();
+  if(!v){
+    toast("请输入解锁码");
+    return;
+  }
+  if(v.toUpperCase() === UNLOCK_CODE.toUpperCase()){
+    $("lock").classList.remove("locked");
+    try { localStorage.setItem("wx_unlocked","1"); } catch(e){}
+    toast("已解锁完整解读");
+  } else {
+    toast("解锁码不对，请添加微信获取");
+  }
+}
+
+function toast(msg){
+  const el=$("toast"); el.textContent = msg || "已复制"; el.classList.add("on");
+  clearTimeout(window._toastT); window._toastT = setTimeout(()=>el.classList.remove("on"),1600);
+}
+function copyText(t){
+  if(!t) return;
+  const done = ()=>toast("已复制");
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(done).catch(()=>fallback(t,done));
+  } else fallback(t,done);
+}
+function fallback(t,done){
+  const ta=document.createElement("textarea"); ta.value=t; ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); done(); }catch(e){}
+  document.body.removeChild(ta);
+}
+</script>
+</body>
+</html>
