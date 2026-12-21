@@ -67,6 +67,11 @@
     font-size:12px;color:var(--muted);font-weight:600;margin-top:1px;background:#fff;
   }
   .back-link{background:none;border:none;color:var(--muted);font-size:13px;padding:6px 0;cursor:pointer;font-family:inherit;}
+  .q-tag{display:inline-block;font-size:12px;color:var(--red);background:#f4e4d8;border:1px solid #e7cdbb;border-radius:99px;padding:1px 10px;margin:0 0 8px;letter-spacing:.5px;}
+  .skip-row{text-align:center;margin-top:8px;}
+  .skip-link{background:none;border:none;color:var(--muted);font-size:13.5px;text-decoration:underline;cursor:pointer;font-family:inherit;padding:10px 12px;}
+  .skip-note{font-size:12px;color:var(--muted);margin-top:2px;}
+  .res-note{font-size:12px;color:var(--muted);margin:0 0 8px;}
 
   /* 结果 */
   .res-head{display:flex;align-items:center;gap:16px;margin-bottom:6px;}
@@ -132,9 +137,10 @@
     <div class="seal">五</div>
     <h1>五行人格测试</h1>
     <div class="sub">木 · 火 · 土 · 金 · 水，哪一种是你底色</div>
-    <div class="lead">15 道题，大约 3 分钟。<br>都是日常会遇到的小事，不是算命——是把你遇到事时的真实反应，用五行这套老语言重新说一遍。</div>
+    <div class="lead">18 道题，约 4 分钟。<br>父母、亲戚、朋友、老师、同学、领导、同事、对象——那些真正戳到你的瞬间。<br>遇到跟你没关系的题，点「跳过」，不计分。</div>
     <ul class="points">
       <li>凭第一反应选你「真的会做」的那个动作，不用想「应该」选哪个</li>
+      <li>每题都可以「跳过」：不关你的事就不答，不计分（至少答 6 题）</li>
       <li>免费版：主元素、辅元素、五行占比和你的底色</li>
       <li>完整版（9.9 元）：内耗点（含 2 个隐藏陷阱）、3 条马上能做的建议、五行关系速查、方向与今日行动</li>
       <li>传统文化主题的自我探索游戏，结果仅供参考</li>
@@ -147,12 +153,17 @@
   <!-- 答题页 -->
   <section class="screen" id="quiz">
     <div class="topbar">
-      <div class="q-num" id="qnum">01 / 15</div>
+      <div class="q-num" id="qnum">01 / 18</div>
       <button class="back-link" onclick="back()">上一题</button>
     </div>
     <div class="progress"><i id="bar"></i></div>
+    <div class="q-tag" id="qtag"></div>
     <div class="q-title" id="qtitle"></div>
     <div id="opts"></div>
+    <div class="skip-row">
+      <button class="skip-link" onclick="skip()">这题不关我的事，跳过 →</button>
+      <div class="skip-note">跳过不计分。凭第一反应选你「真的会做」的那个</div>
+    </div>
   </section>
 
   <!-- 结果页 -->
@@ -165,6 +176,7 @@
       </div>
     </div>
     <div class="bars" id="bars"></div>
+    <div class="res-note" id="rnote"></div>
     <div class="quote" id="sec"></div>
     <div class="sec-title">你的底色</div>
     <div class="res-p" id="rdesc"></div>
@@ -278,115 +290,137 @@ const ELEMENTS = {
 };
 
 const QUESTIONS = [
-  {q:"你买了一个新课程，看了两节就卡住了，接下来你会——", a:[
-    {t:"上网搜别的讲法，把卡住的那一节重新弄懂", e:"mu"},
-    {t:"把卡的地方发到群里，拉人一起讨论、一起学", e:"huo"},
-    {t:"不管卡不卡，按原计划每天学一节，先把课跟完", e:"tu"},
-    {t:"给自己定个截止日，倍速把剩下的先过完", e:"jin"},
-    {t:"先收藏着，等哪天有心情了再接着看", e:"shui"},
+  {c:"\u5bb6\u5ead", q:"\u8fc7\u5e74\u5403\u996d\uff0c\u4f60\u5988\u5f53\u7740\u4eb2\u621a\u7684\u9762\u8bf4\uff1a\u300c\u4f60\u770b\u770b\u4eba\u5bb6\uff0c\u518d\u770b\u770b\u4f60\u3002\u300d\u4f60\u4f1a\u2014\u2014", a:[
+    {t:"\u5148\u95ee\u5979\u4e3a\u4ec0\u4e48\u8fd9\u4e48\u8bf4\uff0c\u56de\u5934\u8ba4\u771f\u8ddf\u5979\u804a\u804a\u6211\u7684\u6253\u7b97", e:"mu"},
+    {t:"\u5f53\u573a\u56de\u4e00\u53e5\uff1a\u300c\u90a3\u4f60\u8ba4\u4eba\u5bb6\u5f53\u5b69\u5b50\u5427\u3002\u300d", e:"huo"},
+    {t:"\u4f4e\u5934\u6252\u996d\u4e0d\u63a5\u8bdd\uff0c\u56de\u5934\u544a\u8bc9\u81ea\u5df1\u5979\u662f\u4e3a\u6211\u597d", e:"tu"},
+    {t:"\u300c\u4ee5\u540e\u522b\u5728\u5916\u4eba\u9762\u524d\u62ff\u6211\u6bd4\u8f83\uff0c\u6709\u4e8b\u56de\u5bb6\u8bf4\u3002\u300d", e:"jin"},
+    {t:"\u653e\u4e0b\u7b77\u5b50\u76f4\u63a5\u51fa\u95e8\uff0c\u4e4b\u540e\u51e0\u5929\u90fd\u4e0d\u8ddf\u5979\u8bf4\u8bdd", e:"shui"},
   ]},
-  {q:"周末醒来发现一上午过去了，这个下午你会——", a:[
-    {t:"找点没做过的事：看篇长文、学个新工具或新菜", e:"mu"},
-    {t:"约朋友出来坐坐，或者给很久没联系的家人打个电话", e:"huo"},
-    {t:"把房间收拾了、衣服洗了、下周要用的东西买好", e:"tu"},
-    {t:"把拖了很久的那件正事，在下午两点前处理掉", e:"jin"},
-    {t:"躺着刷手机，刷到几点算几点", e:"shui"},
+  {c:"\u4eb2\u621a", q:"\u8fc7\u5e74\u4eb2\u621a\u5f53\u4f17\u95ee\u4f60\uff1a\u300c\u4e00\u4e2a\u6708\u6323\u591a\u5c11\uff1f\u600e\u4e48\u8fd8\u4e0d\u7ed3\u5a5a\uff1f\u300d\u4f60\u4f1a\u2014\u2014", a:[
+    {t:"\u8ba4\u771f\u8bf4\u8bf4\u6211\u73b0\u5728\u7684\u60c5\u51b5\uff0c\u4e5f\u60f3\u542c\u542c\u4ed6\u4eec\u7684\u7ecf\u9a8c", e:"mu"},
+    {t:"\u7b11\u7740\u53cd\u95ee\u56de\u53bb\uff1a\u300c\u60a8\u5148\u8bf4\u8bf4\u60a8\u5bb6\u5b69\u5b50\u4e00\u4e2a\u6708\u6323\u591a\u5c11\uff1f\u300d", e:"huo"},
+    {t:"\u7b11\u7b11\u6253\u54c8\u54c8\uff0c\u5012\u8336\u5939\u83dc\u628a\u8bdd\u9898\u5c94\u5f00", e:"tu"},
+    {t:"\u300c\u5de5\u8d44\u548c\u5a5a\u4e8b\u6211\u4e0d\u804a\uff0c\u54b1\u6362\u4e2a\u8bdd\u9898\u3002\u300d", e:"jin"},
+    {t:"\u5047\u88c5\u6ca1\u542c\u89c1\uff0c\u4f4e\u5934\u5237\u624b\u673a\uff0c\u80fd\u8eb2\u5c31\u8eb2", e:"shui"},
   ]},
-  {q:"小组作业里，队友交上来的东西不太行，离截止只剩两天，你会——", a:[
-    {t:"先去查资料、找更好的做法，再拉他一起改", e:"mu"},
-    {t:"先拉个群把大家都叫上，当面聊聊怎么办", e:"huo"},
-    {t:"自己动手把不合格的部分改好，别耽误交作业", e:"tu"},
-    {t:"直接说清标准，给他定个重新交的时间", e:"jin"},
-    {t:"差不多就行了，实在不行再想办法", e:"shui"},
+  {c:"\u5bb6\u5ead", q:"\u4f60\u53d1\u73b0\u7238\u5988\u7ffb\u4e86\u4f60\u7684\u624b\u673a\uff0c\u8fd8\u628a\u4f60\u8ddf\u670b\u53cb\u7684\u804a\u5929\u8bb0\u5f55\u5ff5\u7ed9\u4eb2\u621a\u542c\u3002\u4f60\u4f1a\u2014\u2014", a:[
+    {t:"\u95ee\u4ed6\u4eec\u4e3a\u4ec0\u4e48\u8fd9\u4e48\u505a\uff0c\u518d\u8ba4\u771f\u8c08\u4e00\u6b21\u300c\u5c0a\u91cd\u300d\u8fd9\u4ef6\u4e8b", e:"mu"},
+    {t:"\u5f53\u573a\u53d1\u706b\uff1a\u300c\u4f60\u4eec\u51ed\u4ec0\u4e48\u770b\u6211\u624b\u673a\uff01\u300d", e:"huo"},
+    {t:"\u7b97\u4e86\uff0c\u53cd\u6b63\u662f\u6211\u7238\u5988\uff0c\u4e0d\u8be5\u8ddf\u4ed6\u4eec\u8ba1\u8f83", e:"tu"},
+    {t:"\u8bbe\u4e0a\u5bc6\u7801\uff0c\u8ba4\u771f\u8bf4\uff1a\u300c\u6211\u7684\u4e1c\u897f\uff0c\u6ca1\u7ecf\u8fc7\u6211\u540c\u610f\u522b\u7ffb\u3002\u300d", e:"jin"},
+    {t:"\u628a\u624b\u673a\u4e00\u6536\uff0c\u4ece\u6b64\u4ec0\u4e48\u90fd\u4e0d\u518d\u8ddf\u4ed6\u4eec\u8bf4", e:"shui"},
   ]},
-  {q:"刷到同龄人晒证书、成绩或升职，你的第一反应是——", a:[
-    {t:"私信问他怎么学的，要一份资料或课表过来", e:"mu"},
-    {t:"点个赞，再发条消息夸两句、聊两句", e:"huo"},
-    {t:"替他高兴一下，然后接着做自己手里的事", e:"tu"},
-    {t:"打开备忘录，把「我也要」写成三条具体计划", e:"jin"},
-    {t:"「厉害」，然后接着往下刷", e:"shui"},
+  {c:"\u670b\u53cb", q:"\u670b\u53cb\u5728\u996d\u684c\u4e0a\u62ff\u4f60\u6700\u5728\u610f\u7684\u4e8b\u5f00\u73a9\u7b11\uff08\u8eab\u6750\u3001\u6210\u7ee9\u3001\u5355\u8eab\u2026\u2026\uff09\uff0c\u4e00\u684c\u4eba\u90fd\u5728\u7b11\u3002\u4f60\u4f1a\u2014\u2014", a:[
+    {t:"\u4e8b\u540e\u5355\u72ec\u95ee\u4ed6\uff1a\u662f\u6211\u60f3\u591a\u4e86\uff0c\u8fd8\u662f\u4f60\u771f\u6709\u8bdd\u60f3\u8ddf\u6211\u8bf4\uff1f", e:"mu"},
+    {t:"\u5f53\u573a\u4e5f\u7b11\u7740\u603c\u56de\u53bb\uff0c\u7edd\u4e0d\u80fd\u767d\u5403\u8fd9\u4e2a\u4e8f", e:"huo"},
+    {t:"\u8ddf\u7740\u4e00\u8d77\u7b11\uff0c\u5fc3\u91cc\u96be\u53d7\u4e5f\u4e0d\u626b\u5927\u5bb6\u7684\u5174", e:"tu"},
+    {t:"\u300c\u8fd9\u4e2a\u73a9\u7b11\u6211\u4e0d\u559c\u6b22\uff0c\u4ee5\u540e\u522b\u518d\u8bf4\u4e86\u3002\u300d", e:"jin"},
+    {t:"\u627e\u501f\u53e3\u63d0\u524d\u8d70\uff0c\u4ee5\u540e\u5c11\u8ddf\u4ed6\u51fa\u6765", e:"shui"},
   ]},
-  {q:"你坚持了一周的新习惯（早睡、运动、背单词），今天断了，你会——", a:[
-    {t:"查查别人的方法，换个新方案再试一次", e:"mu"},
-    {t:"发朋友圈或找人打赌，让别人盯着你", e:"huo"},
-    {t:"不纠结，今天照旧回到原来的时间点接着做", e:"tu"},
-    {t:"把量减到最低：每天只做 10 分钟，做完在日历上打勾", e:"jin"},
-    {t:"断了就断了吧，等哪天想起来再说", e:"shui"},
+  {c:"\u670b\u53cb", q:"\u53bb\u5e74\u501f\u7ed9\u670b\u53cb\u7684 3000 \u5757\u8bf4\u597d\u4e0b\u6708\u8fd8\uff0c\u5230\u73b0\u5728\u4ed6\u53ea\u5b57\u4e0d\u63d0\uff0c\u8fd8\u6362\u4e86\u65b0\u624b\u673a\u3002\u4f60\u4f1a\u2014\u2014", a:[
+    {t:"\u5148\u95ee\u6e05\u4ed6\u662f\u4e0d\u662f\u9047\u5230\u4ec0\u4e48\u96be\u5904\uff0c\u518d\u770b\u4ed6\u600e\u4e48\u8bf4", e:"mu"},
+    {t:"\u5f53\u9762\u95ee\uff1a\u300c\u4f60\u6709\u94b1\u6362\u624b\u673a\uff0c\u6ca1\u94b1\u8fd8\u6211\uff1f\u300d", e:"huo"},
+    {t:"\u7b97\u4e86\uff0c\u522b\u4e3a\u4e86\u94b1\u4f24\u611f\u60c5\uff0c\u4e5f\u8bb8\u4ed6\u771f\u6709\u96be\u5904", e:"tu"},
+    {t:"\u300c\u8fd9\u5468\u7ed9\u6211\u4e2a\u8fd8\u6b3e\u65e5\u671f\uff0c\u6211\u4eec\u5199\u6e05\u695a\u3002\u300d", e:"jin"},
+    {t:"\u4e0d\u50ac\u4e5f\u4e0d\u63d0\uff0c\u81ea\u5df1\u5fc3\u91cc\u628a\u4ed6\u4ece\u670b\u53cb\u540d\u5355\u5212\u6389", e:"shui"},
   ]},
-  {q:"和对象/最在意的人吵架了，到晚上还没和好，你会——", a:[
-    {t:"翻翻怎么沟通的文章，重新想想该怎么说", e:"mu"},
-    {t:"先发一大段消息或者直接打电话，把话讲开", e:"huo"},
-    {t:"不吵了，先把饭做了、把家里收拾好，日子照过", e:"tu"},
-    {t:"说「先冷静一下，明晚八点我们把这事谈清楚」", e:"jin"},
-    {t:"不想说话，先睡了，过两天自然就好了", e:"shui"},
+  {c:"\u540c\u5b66", q:"\u5c0f\u7ec4\u4f5c\u4e1a\u91cc\uff0c\u6709\u4e2a\u7ec4\u5458\u5168\u7a0b\u4e0d\u89c1\u4eba\uff0c\u8981\u4ea4\u4f5c\u4e1a\u65f6\u5374\u8ba9\u4f60\u628a\u4ed6\u540d\u5b57\u52a0\u4e0a\u3002\u4f60\u4f1a\u2014\u2014", a:[
+    {t:"\u5148\u95ee\u4ed6\u6700\u8fd1\u662f\u4e0d\u662f\u9047\u5230\u4e8b\u4e86\uff0c\u518d\u628a\u5206\u5de5\u91cd\u65b0\u7406\u6e05\u695a", e:"mu"},
+    {t:"\u76f4\u63a5\u5728\u7fa4\u91cc @ \u4ed6\uff1a\u300c\u4f60\u81ea\u5df1\u51fa\u6765\u8bf4\u6e05\u695a\uff01\u300d", e:"huo"},
+    {t:"\u7b97\u4e86\uff0c\u987a\u624b\u628a\u6d3b\u5e72\u4e86\uff0c\u540d\u5b57\u4e5f\u628a\u4ed6\u5199\u4e0a", e:"tu"},
+    {t:"\u300c\u540d\u5355\u6309\u8d21\u732e\u5199\u3002\u4f60\u6ca1\u505a\uff0c\u540d\u5b57\u5c31\u4e0d\u80fd\u6302\u3002\u300d", e:"jin"},
+    {t:"\u4e0d\u4e89\u4e86\uff0c\u4ea4\u4e0a\u53bb\u5c31\u5b8c\u4e8b\uff0c\u4e0b\u6b21\u7edd\u4e0d\u8ddf\u4ed6\u4e00\u7ec4", e:"shui"},
   ]},
-  {q:"你发现喜欢的人最近回消息变慢了，你会——", a:[
-    {t:"翻翻他的动态和朋友圈，琢磨他最近怎么了", e:"mu"},
-    {t:"直接发消息问：「你最近是不是有事？」", e:"huo"},
-    {t:"该干嘛干嘛，把日子过好，等他不忙了来找你", e:"tu"},
-    {t:"直接约：「这周末见一面？」见不到就慢慢收心", e:"jin"},
-    {t:"不回就不回吧，顺其自然，也渐渐冷下来", e:"shui"},
+  {c:"\u8001\u5e08", q:"\u8001\u5e08\u5f53\u7740\u5168\u73ed\u7684\u9762\u8bf4\uff1a\u300c\u5c31\u4f60\u8fd9\u6210\u7ee9\uff0c\u8fd8\u8003\u4ec0\u4e48\u5927\u5b66\uff1f\u522b\u6d6a\u8d39\u65f6\u95f4\u4e86\u3002\u300d\u4f60\u4f1a\u2014\u2014", a:[
+    {t:"\u56de\u53bb\u7814\u7a76\u600e\u4e48\u63d0\u5206\uff0c\u628a\u8fd9\u53e5\u8bdd\u5f53\u6210\u52a8\u529b", e:"mu"},
+    {t:"\u5f53\u573a\u9876\u56de\u53bb\uff0c\u6216\u56de\u5bb6\u544a\u8bc9\u7238\u5988", e:"huo"},
+    {t:"\u8138\u7ea2\u7740\u4f4e\u5934\uff0c\u628a\u5377\u5b50\u9ed8\u9ed8\u6284\u5b8c", e:"tu"},
+    {t:"\u300c\u6211\u8003\u4e0d\u8003\uff0c\u6211\u81ea\u5df1\u51b3\u5b9a\u3002\u8bf7\u60a8\u522b\u8fd9\u6837\u8bf4\u3002\u300d", e:"jin"},
+    {t:"\u4ece\u6b64\u8fd9\u95e8\u8bfe\u4e0d\u542c\u4e86\uff0c\u76f4\u63a5\u6446\u70c2", e:"shui"},
   ]},
-  {q:"很久没联系的同学突然发来一句「在吗」，你会——", a:[
-    {t:"先想想他最近在干嘛、找我可能是什么事", e:"mu"},
-    {t:"马上回「在！咋了？」，顺便约出来见个面", e:"huo"},
-    {t:"回一句「在的，怎么了」，能帮就帮一把", e:"tu"},
-    {t:"回「在，什么事直接说」", e:"jin"},
-    {t:"先不回，等有空或者想说的时候再说", e:"shui"},
+  {c:"\u540c\u5b66", q:"\u4f60\u4ece\u522b\u4eba\u5634\u91cc\u542c\u8bf4\uff0c\u6709\u540c\u5b66\u5728\u80cc\u540e\u62ff\u4f60\u7684\u79c1\u4e8b\u5f53\u7b11\u8bdd\u8bb2\u3002\u4f60\u4f1a\u2014\u2014", a:[
+    {t:"\u5148\u786e\u8ba4\u662f\u4e0d\u662f\u771f\u7684\uff0c\u5f04\u660e\u767d\u4ed6\u4e3a\u4ec0\u4e48\u8fd9\u4e48\u8bf4", e:"mu"},
+    {t:"\u76f4\u63a5\u627e\u4ed6\u5bf9\u5cd9\uff0c\u6216\u8005\u53d1\u670b\u53cb\u5708\u70b9\u4ed6", e:"huo"},
+    {t:"\u5047\u88c5\u4e0d\u77e5\u9053\uff0c\u89c1\u9762\u8fd8\u662f\u7167\u6837\u5bf9\u4ed6\u597d", e:"tu"},
+    {t:"\u5f53\u9762\u8bf4\u6e05\uff1a\u300c\u518d\u62ff\u6211\u7684\u4e8b\u4e71\u8bf4\uff0c\u522b\u602a\u6211\u4e0d\u5ba2\u6c14\u3002\u300d", e:"jin"},
+    {t:"\u4ece\u6b64\u4e0d\u548c\u90a3\u5708\u4eba\u6765\u5f80\uff0c\u4e00\u4e2a\u4eba\u5f85\u7740", e:"shui"},
   ]},
-  {q:"家里人又开始催你找对象、催你稳定下来，你会——", a:[
-    {t:"先弄明白他们到底担心什么，再认真聊聊我的打算", e:"mu"},
-    {t:"当场顶回去，或者把家里人都拉进来评理", e:"huo"},
-    {t:"嗯嗯答应了，也去见一见他们安排的人，让他们安心", e:"tu"},
-    {t:"直接说清楚：「这是我自己的事，以后别再提了。」", e:"jin"},
-    {t:"不接话，转移话题，能躲就躲", e:"shui"},
+  {c:"\u5ba4\u53cb", q:"\u5ba4\u53cb\u534a\u591c\u4e00\u70b9\u8fd8\u5728\u5f00\u9ed1\u3001\u6253\u7535\u8bdd\uff0c\u4f60\u5df2\u7ecf\u8bf4\u4e86\u4e09\u6b21\uff0c\u4ed6\u8fd8\u662f\u7167\u6837\u3002\u4f60\u4f1a\u2014\u2014", a:[
+    {t:"\u60f3\u60f3\u4ed6\u662f\u4e0d\u662f\u6700\u8fd1\u538b\u529b\u5927\uff0c\u6362\u4e2a\u65b9\u5f0f\u518d\u6c9f\u901a", e:"mu"},
+    {t:"\u4ece\u5e8a\u4e0a\u5750\u8d77\u6765\u62cd\u5899\uff1a\u300c\u8fd8\u8ba9\u4e0d\u8ba9\u4eba\u7761\u4e86\uff01\u300d", e:"huo"},
+    {t:"\u6234\u4e0a\u8033\u585e\u5fcd\u5230\u5929\u4eae\uff0c\u987a\u624b\u628a\u516c\u5171\u533a\u6536\u62fe\u4e86", e:"tu"},
+    {t:"\u7b2c\u4e8c\u5929\u8d34\u5f20\u5bbf\u820d\u89c4\u5219\uff1a\u300c11 \u70b9\u540e\u8bf7\u6234\u8033\u673a\u3002\u300d", e:"jin"},
+    {t:"\u7b2c\u4e8c\u5929\u5f00\u59cb\u4e0d\u56de\u53bb\uff0c\u8eb2\u53bb\u56fe\u4e66\u9986\u6216\u522b\u4eba\u5bbf\u820d", e:"shui"},
   ]},
-  {q:"好久不联系的同学突然开口，想借你 500 块，说下月就还，你会——", a:[
-    {t:"先问清楚他遇到什么事，再判断这钱该不该借", e:"mu"},
-    {t:"二话不说直接转给他：「拿着先花。」", e:"huo"},
-    {t:"借一点吧，少借点也行，别为了钱伤了情分", e:"tu"},
-    {t:"直接拒绝：「不好意思，我手头也不宽裕。」", e:"jin"},
-    {t:"先拖一拖，过几个小时再说", e:"shui"},
+  {c:"\u9886\u5bfc", q:"\u5f00\u4f1a\u65f6\uff0c\u4f60\u71ac\u591c\u505a\u7684\u65b9\u6848\u88ab\u9886\u5bfc\u5f53\u4f17\u5426\u4e86\uff1a\u300c\u8fd9\u505a\u7684\u4ec0\u4e48\u5783\u573e\u3002\u300d\u4f60\u4f1a\u2014\u2014", a:[
+    {t:"\u56de\u53bb\u7814\u7a76\u4e00\u4efd\u66f4\u597d\u7684\uff0c\u518d\u95ee\u6e05\u695a\u4ed6\u5230\u5e95\u8981\u4ec0\u4e48\u6807\u51c6", e:"mu"},
+    {t:"\u5f53\u573a\u8fa9\u89e3\uff0c\u628a\u8fc7\u7a0b\u539f\u539f\u672c\u672c\u8bb2\u51fa\u6765", e:"huo"},
+    {t:"\u8bf4\u53e5\u300c\u597d\u7684\u300d\uff0c\u56de\u53bb\u9ed8\u9ed8\u6539\u5230\u4ed6\u6ee1\u610f\u4e3a\u6b62", e:"tu"},
+    {t:"\u4f1a\u540e\u5355\u72ec\u627e\u4ed6\uff1a\u300c\u610f\u89c1\u6211\u63a5\u53d7\uff0c\u4f46\u8bf7\u60a8\u522b\u9a82\u4eba\u3002\u8981\u6539\u54ea\u91cc\u60a8\u5217\u4e00\u4e0b\u3002\u300d", e:"jin"},
+    {t:"\u5fc3\u91cc\u4e00\u53e5\u300c\u968f\u4fbf\u5427\u300d\uff0c\u4ee5\u540e\u5c31\u6309\u6700\u4f4e\u6807\u51c6\u4ea4\u5dee", e:"shui"},
   ]},
-  {q:"你表白/示好被拒了，对方说「我们还是做朋友吧」，你会——", a:[
-    {t:"找些关于放下的文章或视频，琢磨怎么走出来", e:"mu"},
-    {t:"找朋友出来喝一顿、吐槽一场，发泄出来", e:"huo"},
-    {t:"照常吃饭睡觉、继续上班上课，时间会冲淡的", e:"tu"},
-    {t:"说声「好」，然后把对话框删了，不再主动找", e:"jin"},
-    {t:"做朋友就做朋友，反正还像以前一样聊着，走着瞧", e:"shui"},
+  {c:"\u9886\u5bfc", q:"\u5468\u4e94\u665a\u4e0a\u5341\u70b9\uff0c\u9886\u5bfc\u53d1\u6765\u6d88\u606f\uff1a\u300c\u660e\u5929\u65e9\u4e0a\u4e5d\u70b9\u524d\u7ed9\u6211\u3002\u300d\u4f60\u4f1a\u2014\u2014", a:[
+    {t:"\u5148\u95ee\u4ed6\u8981\u8fd9\u4e2a\u505a\u4ec0\u4e48\u3001\u80fd\u4e0d\u80fd\u665a\u4e00\u70b9\uff0c\u518d\u60f3\u529e\u6cd5", e:"mu"},
+    {t:"\u76f4\u63a5\u5728\u7fa4\u91cc\u56de\uff1a\u300c\u8fd9\u4e48\u665a\u624d\u8bf4\uff1f\u5168\u516c\u53f8\u90fd\u4e0d\u7528\u4f11\u606f\u5417\uff1f\u300d", e:"huo"},
+    {t:"\u54ac\u7259\u901a\u5bb5\uff0c\u4e5f\u8981\u5728\u4e5d\u70b9\u524d\u53d1\u8fc7\u53bb", e:"tu"},
+    {t:"\u300c\u4eca\u665a\u5341\u70b9\u4e86\uff0c\u6211\u505a\u4e0d\u5230\u3002\u5468\u4e00\u4e0a\u5348\u7b2c\u4e00\u4ef6\u4e8b\u7ed9\u4f60\u3002\u300d", e:"jin"},
+    {t:"\u5f53\u6ca1\u770b\u89c1\uff0c\u7b2c\u4e8c\u5929\u8d77\u5e8a\u518d\u8bf4", e:"shui"},
   ]},
-  {q:"想给对象准备一个纪念日惊喜，你会——", a:[
-    {t:"刷一堆攻略，想一个别人没试过的玩法", e:"mu"},
-    {t:"临时起意：当天想去哪就去哪，气氛到了就行", e:"huo"},
-    {t:"亲自下厨做一顿饭，把那天的时间空出来陪他", e:"tu"},
-    {t:"提前订好餐厅和行程，几点做什么都安排清楚", e:"jin"},
-    {t:"当天看心情和状态，怎么舒服怎么来", e:"shui"},
+  {c:"\u540c\u4e8b", q:"\u4f60\u505a\u7684\u65b9\u6848\uff0c\u88ab\u540c\u4e8b\u5728\u4f1a\u4e0a\u8bb2\u6210\u4e86\u4ed6\u505a\u7684\uff0c\u9886\u5bfc\u8fd8\u5f53\u573a\u5938\u4e86\u4ed6\u3002\u4f60\u4f1a\u2014\u2014", a:[
+    {t:"\u5148\u79c1\u4e0b\u627e\u4ed6\u6c9f\u901a\uff0c\u60f3\u529e\u6cd5\u8ba9\u9886\u5bfc\u770b\u5230\u771f\u6b63\u7684\u4f5c\u8005", e:"mu"},
+    {t:"\u5f53\u573a\u4e3e\u624b\uff1a\u300c\u8fd9\u4e2a\u65b9\u6848\u662f\u6211\u5199\u7684\u3002\u300d", e:"huo"},
+    {t:"\u7b97\u4e86\uff0c\u6d3b\u5e72\u597d\u9886\u5bfc\u65e9\u665a\u4f1a\u770b\u5f97\u89c1", e:"tu"},
+    {t:"\u628a\u6587\u4ef6\u3001\u804a\u5929\u8bb0\u5f55\u6574\u7406\u597d\uff0c\u4f1a\u540e\u53d1\u7ed9\u9886\u5bfc\u8bf4\u660e\u5206\u5de5", e:"jin"},
+    {t:"\u5fc3\u91cc\u4e00\u53e5\u300c\u884c\u5427\u300d\uff0c\u4ee5\u540e\u81ea\u5df1\u7684\u4e1c\u897f\u4e0d\u518d\u7ed9\u4ed6\u770b", e:"shui"},
   ]},
-  {q:"发工资/拿到一笔钱，你的第一笔钱会花在——", a:[
-    {t:"报个课、买几本书或新装备，给自己升个级", e:"mu"},
-    {t:"请朋友吃顿饭，或者买那件想了很久的东西", e:"huo"},
-    {t:"先存起来，再补点家里缺的日用品", e:"tu"},
-    {t:"记账，先把该存的存上、该还的还掉", e:"jin"},
-    {t:"没想好，先放卡里，什么时候要用再花", e:"shui"},
+  {c:"\u540c\u4e8b", q:"\u540c\u4e8b\u5728\u7fa4\u91cc\u8bf4\uff1a\u300c\u4f60\u8fd9\u4e2a\u6570\u636e\u4e0d\u5bf9\u5427\uff0c\u662f\u4e0d\u662f\u6ca1\u67e5\uff1f\u300d\u6240\u6709\u4eba\u90fd\u5728\u7b49\u4f60\u7684\u56de\u590d\u3002\u4f60\u4f1a\u2014\u2014", a:[
+    {t:"\u9a6c\u4e0a\u53bb\u67e5\uff0c\u786e\u8ba4\u540e\u628a\u4f9d\u636e\u4e00\u6761\u6761\u53d1\u51fa\u6765", e:"mu"},
+    {t:"\u76f4\u63a5\u56de\u603c\uff1a\u300c\u4f60\u54ea\u53ea\u773c\u775b\u770b\u5230\u4e0d\u5bf9\u4e86\uff1f\u300d", e:"huo"},
+    {t:"\u8bf4\u53e5\u300c\u90a3\u6211\u518d\u6539\u6539\u300d\uff0c\u8fde\u591c\u91cd\u505a\u4e00\u904d", e:"tu"},
+    {t:"\u300c\u6211\u5148\u6838\u5bf9\uff0c\u4e0b\u5348 1 \u70b9\u524d\u628a\u6765\u6e90\u53d1\u7fa4\u91cc\u3002\u300d", e:"jin"},
+    {t:"\u4e0d\u56de\uff0c\u79c1\u4e0b\u627e\u670b\u53cb\u5410\u69fd\u4e24\u53e5", e:"shui"},
   ]},
-  {q:"下班/下课后回到家，打开冰箱发现没什么菜了，你会——", a:[
-    {t:"搜个新菜谱，买点没做过的食材回来试试", e:"mu"},
-    {t:"叫朋友出来一起外面吃，顺便聚聚", e:"huo"},
-    {t:"去超市把一周的菜买齐，再做顿正经的", e:"tu"},
-    {t:"点个外卖或买现成的，吃完把垃圾收拾干净", e:"jin"},
-    {t:"不饿就不吃了，饿到不行再说", e:"shui"},
+  {c:"\u9886\u5bfc", q:"\u9879\u76ee\u51fa\u4e86\u4e8b\uff0c\u9886\u5bfc\u95ee\u662f\u8c01\u7684\u9519\uff0c\u8ddf\u4f60\u540c\u7ec4\u7684\u540c\u4e8b\u6307\u7740\u4f60\u8bf4\uff1a\u300c\u8fd9\u5757\u662f\u4ed6\u8d1f\u8d23\u7684\u3002\u300d\u4f60\u4f1a\u2014\u2014", a:[
+    {t:"\u590d\u76d8\u6574\u4ef6\u4e8b\u7684\u6765\u9f99\u53bb\u8109\uff0c\u628a\u4e8b\u5b9e\u8bb2\u6e05\u695a", e:"mu"},
+    {t:"\u5f53\u573a\u62cd\u684c\u5b50\uff1a\u300c\u660e\u660e\u662f\u4f60\u4ea4\u63a5\u7ed9\u6211\u7684\uff01\u300d", e:"huo"},
+    {t:"\u7b97\u4e86\uff0c\u8ba4\u4e86\u5427\uff0c\u591a\u4e00\u4e8b\u4e0d\u5982\u5c11\u4e00\u4e8b", e:"tu"},
+    {t:"\u300c\u6211\u67e5\u4e86\u8bb0\u5f55\uff0c\u8fd9\u6761\u662f\u5468\u4e09\u4e0b\u5348\u4f60\u4ea4\u63a5\u7ed9\u6211\u7684\uff0c\u622a\u56fe\u5728\u8fd9\u3002\u300d", e:"jin"},
+    {t:"\u4e0d\u542d\u58f0\uff0c\u8ba4\u683d\uff0c\u4ece\u6b64\u4e0d\u518d\u78b0\u8fd9\u4e2a\u9879\u76ee", e:"shui"},
   ]},
-  {q:"计划好周末出去玩，结果当天下大雨，你会——", a:[
-    {t:"查查攻略，改去一个没去过的室内地方", e:"mu"},
-    {t:"雨里也要出门，照样去玩", e:"huo"},
-    {t:"不出门了，在家把衣服、床单洗了，把屋子收拾干净", e:"tu"},
-    {t:"马上退票改签，把损失降到最低", e:"jin"},
-    {t:"等雨停，雨停了就出门，不停就算了", e:"shui"},
+  {c:"\u5bf9\u8c61", q:"\u4f60\u7ed9\u5bf9\u8c61\u53d1\u4e86\u4e00\u5927\u6bb5\u8bdd\uff0cta \u9694\u4e86\u516d\u4e2a\u5c0f\u65f6\u53ea\u56de\u4e86\u4e00\u4e2a\u300c\u55ef\u300d\u3002\u4f60\u4f1a\u2014\u2014", a:[
+    {t:"\u5148\u60f3\u60f3\u662f\u4e0d\u662f\u6211\u8bf4\u9519\u4e86\u4ec0\u4e48\uff0c\u6216\u8005 ta \u600e\u4e48\u4e86", e:"mu"},
+    {t:"\u76f4\u63a5\u6253\u7535\u8bdd\u8fc7\u53bb\uff1a\u300c\u4f60\u8fd9\u662f\u4ec0\u4e48\u610f\u601d\uff1f\u300d", e:"huo"},
+    {t:"\u7b97\u4e86\uff0cta \u53ef\u80fd\u5728\u5fd9\uff0c\u6211\u522b\u591a\u60f3", e:"tu"},
+    {t:"\u300c\u6211\u6709\u70b9\u4e0d\u8212\u670d\u3002\u6211\u4eec\u73b0\u5728\u628a\u8bdd\u8bf4\u5f00\u3002\u300d", e:"jin"},
+    {t:"\u4e0d\u56de\u4e86\uff0cta \u51b7\u6211\u4e5f\u51b7\uff0c\u770b\u8c01\u5148\u5fcd\u4e0d\u4f4f", e:"shui"},
+  ]},
+  {c:"\u5bf9\u8c61", q:"\u5bf9\u8c61\u8bf4\uff1a\u300c\u628a\u4f60\u624b\u673a\u7ed9\u6211\u770b\u770b\uff0c\u5fc3\u91cc\u6ca1\u9b3c\u5c31\u7ed9\u6211\u770b\u3002\u300d\u4f60\u4f1a\u2014\u2014", a:[
+    {t:"\u60f3\u5f04\u6e05\u695a ta \u662f\u4e0d\u662f\u6ca1\u5b89\u5168\u611f\uff0c\u8bd5\u7740\u8c08\u4e00\u8c08", e:"mu"},
+    {t:"\u5f53\u573a\u706b\u5927\uff1a\u300c\u4f60\u662f\u4e0d\u662f\u6709\u75c5\uff1f\uff01\u300d", e:"huo"},
+    {t:"\u7ed9\u4ed6\u770b\uff0c\u8bc1\u660e\u81ea\u5df1\u6e05\u767d\uff0c\u6ca1\u4ec0\u4e48\u597d\u85cf\u7684", e:"tu"},
+    {t:"\u300c\u624b\u673a\u53ef\u4ee5\u7ed9\u4f60\u770b\uff0c\u4f46\u8fd9\u6837\u6211\u4e0d\u8212\u670d\u3002\u6211\u4eec\u7ea6\u4e2a\u8fb9\u754c\u3002\u300d", e:"jin"},
+    {t:"\u628a\u624b\u673a\u4e00\u6536\uff0c\u8f6c\u8eab\u5c31\u8d70", e:"shui"},
+  ]},
+  {c:"\u670b\u53cb", q:"\u7ea6\u597d\u5468\u516d\u89c1\u9762\uff0c\u4f60\u7b49\u4e86\u4e24\u4e2a\u5c0f\u65f6\uff0c\u670b\u53cb\u624d\u53d1\u6765\u4e00\u53e5\uff1a\u300c\u54ce\u5440\u5fd8\u4e86\uff0c\u6539\u5929\u5427\u3002\u300d\u4f60\u4f1a\u2014\u2014", a:[
+    {t:"\u5148\u95ee ta \u662f\u4e0d\u662f\u51fa\u4ec0\u4e48\u4e8b\u4e86\uff0c\u8fd8\u662f\u771f\u7684\u6709\u96be\u5904", e:"mu"},
+    {t:"\u628a\u804a\u5929\u8bb0\u5f55\u622a\u56fe\u53d1\u5230\u7fa4\u91cc\u8ba9\u5927\u5bb6\u90fd\u770b\u770b", e:"huo"},
+    {t:"\u56de\u4e00\u53e5\u300c\u6ca1\u4e8b\u6ca1\u4e8b\u300d\uff0c\u4e0b\u6b21\u7167\u6837\u7b49", e:"tu"},
+    {t:"\u300c\u4f60\u6709\u4e8b\u53ef\u4ee5\u76f4\u8bf4\u3002\u4e0b\u6b21\u518d\u8fd9\u6837\uff0c\u6211\u5c31\u4e0d\u7b49\u4e86\u3002\u300d", e:"jin"},
+    {t:"\u56de\u4e2a\u300c\u54e6\u300d\uff0c\u4ee5\u540e\u518d\u4e5f\u4e0d\u4e3b\u52a8\u7ea6 ta", e:"shui"},
+  ]},
+  {c:"\u964c\u751f\u4eba", q:"\u6392\u961f\u65f6\uff0c\u6709\u4eba\u76f4\u63a5\u63d2\u5230\u4f60\u524d\u9762\uff0c\u8fd8\u56de\u5934\u77aa\u4e86\u4f60\u4e00\u773c\u3002\u4f60\u4f1a\u2014\u2014", a:[
+    {t:"\u89c2\u5bdf\u4e00\u4e0b\u4ed6\u662f\u4e0d\u662f\u771f\u6709\u6025\u4e8b\uff1b\u770b\u770b\u522b\u4eba\u600e\u4e48\u5904\u7406", e:"mu"},
+    {t:"\u76f4\u63a5\u558a\uff1a\u300c\u5230\u540e\u9762\u6392\u961f\u53bb\uff01\u300d", e:"huo"},
+    {t:"\u7b97\u4e86\uff0c\u591a\u7b49\u4e24\u5206\u949f\u7684\u4e8b\uff0c\u4e0d\u8ddf\u4ed6\u4e00\u822c\u89c1\u8bc6", e:"tu"},
+    {t:"\u53eb\u5de5\u4f5c\u4eba\u5458\u8fc7\u6765\uff0c\u6216\u8005\u5e73\u9759\u5730\u8bf4\u300c\u8bf7\u6392\u5230\u540e\u9762\u300d", e:"jin"},
+    {t:"\u4e0d\u542d\u58f0\uff0c\u5f80\u540e\u7ad9\u4e00\u6b65\uff0c\u61d2\u5f97\u8ba1\u8f83", e:"shui"},
   ]},
 ];
 
 const KEYS = ["mu","huo","tu","jin","shui"];
 let idx = 0, answers = [];
+const MIN_ANSWERED = 6;
 const $ = id => document.getElementById(id);
 
 function show(id){
@@ -396,12 +430,14 @@ function show(id){
 }
 function start(){ idx = 0; answers = []; show("quiz"); render(); }
 function restart(){ show("intro"); window.scrollTo(0,0); }
-function back(){ if(idx===0){restart();return;} idx--; answers.pop(); render(); }
+function back(){ if(idx===0){restart();return;} idx--; render(); }
 
 function render(){
   const q = QUESTIONS[idx];
-  $("qnum").textContent = String(idx+1).padStart(2,"0") + " / " + QUESTIONS.length;
+  const sk = answers.slice(0, idx).filter(x=>x===null).length;
+  $("qnum").textContent = String(idx+1).padStart(2,"0") + " / " + QUESTIONS.length + (sk ? " · 已跳过 " + sk : "");
   $("bar").style.width = ((idx)/QUESTIONS.length*100) + "%";
+  $("qtag").textContent = q.c || "";
   $("qtitle").textContent = q.q;
   // 每道题轮换选项顺序（A–E 位置不固定对应某个五行）
   const k = idx % q.a.length;
@@ -410,20 +446,40 @@ function render(){
     `<button class="opt" onclick="pick('${o.e}')"><b>${"ABCDE"[i]}</b><span>${o.t}</span></button>`).join("");
 }
 function pick(e){
-  answers.push(e);
+  answers[idx] = e;
   if(idx < QUESTIONS.length-1){ idx++; render(); }
-  else { $("bar").style.width = "100%"; result(); }
+  else finish();
+}
+function skip(){
+  answers[idx] = null;
+  if(idx < QUESTIONS.length-1){ idx++; render(); }
+  else finish();
+}
+function finish(){
+  const valid = answers.filter(x=>!!x);
+  if(valid.length < MIN_ANSWERED){
+    toast("至少答 " + MIN_ANSWERED + " 题才能出结果（已答 " + valid.length + " 题）。点「上一题」回去补答。");
+    return;
+  }
+  $("bar").style.width = "100%";
+  result();
 }
 
 function result(){
   // 两段式：先显示「底色」+ 五行占比，后半段加锁，解锁后显示
   const cnt = {mu:0,huo:0,tu:0,jin:0,shui:0};
-  answers.forEach(e=>cnt[e]+=2);
+  const valid = answers.filter(x=>!!x);
+  valid.forEach(e=>cnt[e]+=2);
   const sorted = KEYS.slice().sort((a,b)=>cnt[b]-cnt[a]);
   const p = sorted[0], s = sorted[1];
   const P = ELEMENTS[p], S = ELEMENTS[s];
-  const total = answers.length*2;
-  const pct = k => Math.round(cnt[k]/total*100);
+  const total = valid.length*2;
+  const rawPct = KEYS.map(k=>cnt[k]/total*100);
+  const intPct = rawPct.map(x=>Math.floor(x));
+  let pctLeft = 100 - intPct.reduce((a,b)=>a+b,0);
+  const pctOrd = KEYS.map((k,i)=>i).sort((a,b)=>(rawPct[b]-intPct[b])-(rawPct[a]-intPct[a]));
+  for(let i=0;i<pctLeft;i++) intPct[pctOrd[i % pctOrd.length]]++;
+  const pct = k => intPct[KEYS.indexOf(k)];
 
   $("glyph").textContent = P.name;
   $("glyph").style.background = P.color;
@@ -436,6 +492,8 @@ function result(){
   $("rrel").innerHTML = P.rel.map(x=>"· "+x).join("<br>");
   $("rjob").textContent = P.job;
   $("ract").textContent = "今天就做：" + P.act;
+  const skCount = answers.filter(x=>x===null).length;
+  $("rnote").textContent = "你答了 " + valid.length + " 题" + (skCount ? "，跳过 " + skCount + " 题" : "") + "；占比只算你答过的题。";
   $("wxid").textContent = WECHAT;
 
   // 锁定状态：每次新测都锁上
